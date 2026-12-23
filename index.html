@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="el"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wW7z3DdpExfTr1QoAwtlsl3jHAKhht2SXyBn18GxitU='; style-src 'unsafe-inline'; connect-src https://api.mypurecloud.de https://login.mypurecloud.de; base-uri 'none'; form-action 'none'">
+<title>Agent History · Monthly performance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#182941;font:14px/1.5 system-ui,sans-serif}
+header{background:#11223f;color:white}main,nav{max-width:1360px;margin:auto;padding:20px 4%}nav,.flex{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav strong{font-size:18px;letter-spacing:-.4px}svg{width:32px}.right{margin-left:auto}nav span{color:#8bf2de}
+h1{font-size:clamp(24px,3vw,34px);letter-spacing:-1px;margin:6px 0 0}h2{font-size:17px;margin:0}p{color:#586982;margin:5px 0 14px}
+button,input,select,textarea{border:1px solid #d5deea;background:white;color:inherit;padding:9px 13px;font:inherit;border-radius:8px;max-width:100%}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#177d89}button:disabled{opacity:.5;cursor:default}
+.primary{background:#086961;border-color:#086961;color:white}nav button{background:#243a5a;border-color:#435676}label{display:grid;gap:4px;color:#51627a;font-size:13px;font-weight:500}input,select,textarea{color:#152742}
+section,article,dialog{background:white;border:1px solid #e0e6f0;border-radius:14px;box-shadow:0 3px 7px #13285604;padding:18px}
+section{margin:16px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}article{color:#556781}article b{display:block;color:#182941;font-size:28px;letter-spacing:-.5px}
+#filters{align-items:end}#filters label{flex:1;min-width:135px}#chart{display:flex;gap:6px;height:135px;margin-top:12px}
+#chart button{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:end;align-items:center;padding:0;border:0;font:12px system-ui;color:#576982}
+i{width:62%;max-width:64px;background:#128d82;border-radius:5px 5px 0 0;margin:6px 0}#chart button:hover i,#chart .selected i{background:#3548b4}
+.scroll{overflow:auto;max-height:510px;margin-top:16px}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:13px 10px;text-align:right;border-bottom:1px solid #edf1f7}
+th{background:#f3f6fa;color:#576982;position:sticky;top:0;cursor:pointer}td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}tr:hover{background:#f7fbff}
+em{display:inline-block;font:600 12px system-ui;padding:4px 9px;border-radius:20px;background:#eef2f8}.active{background:#dbf7ef;color:#036352}.deleted{background:#fee7ec;color:#ad2947}.inactive{background:#fff0d6;color:#885108}
+dialog{width:min(540px,94%);color:inherit}dialog::backdrop{background:#10284988}dialog label{margin:12px 0}code{overflow-wrap:anywhere}#notice{white-space:pre-line;color:#864912}small{display:block;color:#61758c}summary{margin-bottom:6px}
+@media(max-width:750px){.grid{grid-template-columns:1fr 1fr}section,article{padding:12px}#chart button{font-size:10px}#chart{gap:1px}nav{gap:7px}article b{font-size:23px}.value{display:none}}
+</style>
+<header><nav><svg viewBox="0 0 32 32" fill="#68e0c3"><rect x="1" y="16" width="7" height="14" rx="3"/><rect x="12" y="8" width="7" height="22" rx="3"/><rect x="23" y="1" width="7" height="29" rx="3"/></svg><strong>Agent History</strong><span id="mode" class="right">DEMO · PoC 1.1</span><button id="connect">Σύνδεση Genesys</button><button id="reset" hidden>Κλείσιμο συνεδρίας</button></nav></header>
+<main>
+<h1>Μηνιαία απόδοση agents</h1>
+<p id="source">2026 · Europe/Athens · Συνθετικά δεδομένα για δοκιμή</p>
+<div id="notice" role="status"></div>
+<section class="flex" id="filters">
+<label>Ομάδα<select id="team"><option value="">Όλες οι ομάδες</option></select></label>
+<label>Μήνας<select id="month"><option value="">Όλοι οι μήνες</option></select></label>
+<label>Σημερινή κατάσταση<select id="state"><option value="">Όλες</option><option>Active</option><option>Inactive</option><option>Deleted</option><option>Unknown</option></select></label>
+<label>Agent<input id="search" type="search" placeholder="Όνομα ή User ID"></label><button id="clear">Καθαρισμός</button>
+</section>
+<div class="grid" id="cards"></div>
+<section><div class="flex"><h2>Handled ανά μήνα</h2><small class="right">Επιλέξτε στήλη για φίλτρο</small></div><div id="chart"></div></section>
+<section><div class="flex"><h2>Αναλυτικά στοιχεία</h2><small id="count"></small><button class="right" id="csv">↓ CSV</button><button class="primary" id="xlsx">↓ Excel</button></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div><div id="pager" class="flex"></div></section>
+<details><summary>Πώς υπολογίζονται τα στοιχεία;</summary>
+<p>Μία γραμμή ανά agent και μήνα για το διάστημα συμμετοχής στις επιλεγμένες ομάδες. Οι ταυτόχρονες συμμετοχές ενοποιούνται. Περιλαμβάνονται όλα τα media και queues. Το AHT είναι το συνολικό Handle διαιρεμένο με το πλήθος Handled. Οι χρόνοι εμφανίζονται ως ώρες, λεπτά και δευτερόλεπτα. Στην εξαγωγή δίνονται σε δευτερόλεπτα.</p>
+<p>Η ανασύνθεση από τα audits είναι εκτίμηση. Ελλιπές ιστορικό, αυτόματες αλλαγές ή περιορισμός πρόσβασης σε divisions μπορούν να επηρεάσουν την κάλυψη. Η παύλα σημαίνει ότι δεν επιστράφηκε μέτρηση. Ελέγξτε τις περιόδους συμμετοχής στο export.</p></details>
+</main>
+<dialog id="settings"><div class="flex"><h2>Genesys Cloud · Frankfurt</h2><button class="right" id="close">Κλείσιμο</button></div>
+<div id="login"><p>OAuth Authorization Code με PKCE. Χρησιμοποιήστε μόνο εγκεκριμένο δοκιμαστικό οργανισμό και καταχωρίστε το παρακάτω Redirect URI.</p><code id="uri"></code>
+<label>OAuth Client ID<input id="client" autocomplete="off" placeholder="UUID · χωρίς client secret"></label><button id="auth" class="primary">Σύνδεση με Genesys Cloud ↗</button></div>
+<div id="setup" hidden>
+<label>Έτος<input type="number" id="year" value="2026" min="2020" max="2099"></label>
+<label>Από μήνα<select id="start"></select></label><label>Έως μήνα<select id="end"></select></label>
+<label>Directory Group IDs · ένα ανά γραμμή<textarea rows="3" id="groups" placeholder="Επικολλήστε UUID για κάθε ομάδα"></textarea></label>
+<p>Ανακτώνται τα τρέχοντα μέλη και οι αλλαγές από την αρχή της περιόδου έως σήμερα. Η αναφορά χρειάζεται επαλήθευση.</p>
+<button id="run" class="primary">Ανάκτηση αναφοράς</button></div><p id="err" role="alert"></p></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), months='Ιαν Φεβ Μαρ Απρ Μάι Ιούν Ιούλ Αύγ Σεπ Οκτ Νοέ Δεκ'.split(' ');
+const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i, iso=t=>new Date(t).toISOString(),tz='Europe/Athens';
+function boundary(y,m){
+ const utc=Date.UTC(y,m,1),local=new Date(utc).toLocaleString('sv-SE',{timeZone:tz});
+ return utc-(Date.parse(local.replace(' ','T')+'Z')-utc)
+}
+function node(tag,s){const e=document.createElement(tag);e.textContent=s;return e}
+const duration=s=>s==null?'—':[Math.floor(Math.round(s)/3600),Math.floor(Math.round(s)/60)%60,Math.round(s)%60].map(n=>String(n).padStart(2,'0')).join(':');
+const fmt=n=>n.toLocaleString('el-GR');
+let rows=[],shown=[],page=0,sort=0,dir=1,token='',live=false,year=2026,teams=new Map(),warnings=new Set();
+function demo(){
+ teams=new Map([['S','Sales'],['C','COPS']]);
+ const names=['Άννα Λ.','Νίκος Μ.','Έλενα Κ.','Πέτρος Δ.','Σοφία Α.','Δανάη Σ.','Μάρκος Γ.','Λένα Ν.','Ιωάννα Τ.','Αλέξης Β.','Μαρία Χ.','Δημήτρης Ε.'];
+ for(let m=0;m<12;m++)names.forEach((name,j)=>{
+ if((j===2&&m>5)||(j===7&&m>8)||(j===6&&m<4))return;
+ const n=125+(m*37+j*23+m*j*7)%165,h=n*(200+(j*13+m*7)%110),a=boundary(year,m),b=boundary(year,m+1);
+ rows.push({m,name,id:'DEMO-'+(101+j),state:[2,7].includes(j)?'deleted':j===4?'inactive':'active',spans:[[a,b,[j%2?'C':'S']]],n,ans:n-5,h,talk:h-n*46,hold:n*12,acw:n*34})
+ });refresh()
+}
+function parts(r){return [r.m,r.name,[...new Set(r.spans.flatMap(x=>x[2]))].map(id=>teams.get(id)).join(', '),r.state,r.ans,r.n,r.n&&r.h!=null?r.h/r.n:null,r.talk,r.hold,r.acw,r.h]}
+const cols=['Μήνας','Agent','Group','State','Answered','Handled','AHT','Talk','Hold','ACW','Handle'];
+function refresh(){
+ $('team').length=1;for(const [id,name] of teams)$('team').add(new Option(name,id));
+ $('clear').click()
+}
+function draw(){
+ const team=$('team').value,q=$('search').value.trim().toLowerCase(),m=$('month').value;
+ let base=rows.filter(r=>(!team||r.spans.some(x=>x[2].includes(team)))&&(!$('state').value||r.state===$('state').value.toLowerCase())&&(r.name+' '+r.id).toLowerCase().includes(q));
+ if(live)base=base.map(r=>combine(r,team));shown=base.filter(r=>!m||r.m===+m).sort((a,b)=>{let x=parts(a)[sort],y=parts(b)[sort];return dir*(typeof x==='string'?x.localeCompare(y,'el'):x-y)});
+ const sum=k=>shown.reduce((a,r)=>a+(r[k]||0),0),n=sum('n');
+ $('cards').replaceChildren(...[['Μοναδικοί agents',new Set(shown.map(r=>r.id)).size],['Answered',fmt(sum('ans'))],['Handled',fmt(n)],['Μέσος χρόνος (AHT)',duration(n?sum('h')/n:null)]].map(([l,v])=>{let a=node('article',l);a.append(node('b',v));return a}));
+ const totals=months.map((_,j)=>base.filter(r=>r.m===j).reduce((a,r)=>a+(r.n||0),0));
+ $('chart').replaceChildren(...months.map((l,j)=>{let b=node('button',''),bar=node('i',''),v=node('span',totals[j]?fmt(totals[j]):'–');v.className='value';bar.style.height=totals[j]*85/Math.max(1,...totals)+'px';b.append(v,bar,l);if(m===String(j))b.className='selected';b.onclick=()=>{$('month').value=m===String(j)?'':j;page=0;draw()};return b}));
+ $('count').textContent=shown.length+' γραμμές';$('csv').disabled=$('xlsx').disabled=!shown.length;
+ $('head').replaceChildren();const head=$('head').insertRow();
+ cols.forEach((l,k)=>{let th=node('th',l+(sort===k?(dir===1?' ↑':' ↓'):''));th.onclick=()=>{dir=sort===k?-dir:1;sort=k;page=0;draw()};head.append(th)});
+ $('body').replaceChildren();
+ for(const r of shown.slice(page*50,page*50+50)){
+ let tr=$('body').insertRow();tr.title=r.id;
+ parts(r).forEach((v,k)=>{let td=tr.insertCell();if(k===3){let e=node('em',v);e.className=v;td.append(e)}else td.textContent=k===0?months[v]+' '+year:k>=6?duration(v):v??'—'})
+ }
+ $('pager').replaceChildren();if(shown.length>50)for(let i=0;i<Math.ceil(shown.length/50);i++){let b=node('button',i+1);b.disabled=i===page;b.onclick=()=>{page=i;draw();document.querySelector('.scroll')?.scrollTo(0,0)};$('pager').append(b)}
+}
+months.forEach((m,i)=>['month','start','end'].forEach(id=>$(id).add(new Option(m,i))));
+$('end').value=11;
+$('filters').oninput=()=>{page=0;draw()};
+$('clear').onclick=()=>{for(const k of ['team','search','state','month'])$(k).value='';page=0;draw()};
+const redirect=location.origin+location.pathname,login='https://login.mypurecloud.de/oauth/',key='history-pkce-v1';
+const enc=s=>new TextEncoder().encode(s),base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+const random=()=>base64(crypto.getRandomValues(new Uint8Array(32)));
+$('uri').textContent=location.protocol==='file:'?'Ανοίξτε τη σελίδα μέσω HTTPS για σύνδεση.':redirect;
+$('connect').onclick=()=>$('settings').showModal();
+$('close').onclick=()=>$('settings').close();
+$('reset').onclick=()=>location.replace(redirect);
+function fail(e){$('err').textContent=e.message;if(!$('settings').open)$('settings').showModal()}
+$('auth').onclick=async()=>{
+ try{
+ if(location.protocol!=='https:'&&location.hostname!=='localhost')throw Error('Χρειάζεται HTTPS ή localhost.');
+ const client_id=$('client').value.trim();if(!uuid.test(client_id))throw Error('Ελέγξτε το Client ID.');
+ const state=random(),verifier=random(),code_challenge=base64(await crypto.subtle.digest('SHA-256',enc(verifier)));
+ sessionStorage.setItem(key,JSON.stringify({state,verifier,client_id,time:Date.now()}));
+ let url=login+'authorize?'+new URLSearchParams({response_type:'code',client_id,redirect_uri:redirect,state,code_challenge,code_challenge_method:'S256'});
+ if(window===top)location.assign(url);
+ else{
+ const w=window.open(url,'history_'+state,'popup,width=600,height=720');
+ if(!w)throw Error('Επιτρέψτε τα pop-ups ή ανοίξτε την εφαρμογή σε νέα καρτέλα.');
+ const receive=e=>{if(e.origin===location.origin&&e.source===w&&e.data?.state===state){window.removeEventListener('message',receive);exchange(e.data).catch(fail)}};
+ window.addEventListener('message',receive)
+ }
+ }catch(e){fail(e)}
+};
+async function exchange({code,state,error}){
+ const cfg=JSON.parse(sessionStorage.getItem(key)||'{}');sessionStorage.removeItem(key);
+ if(!code||error||!state||state!==cfg.state||Date.now()-cfg.time>600000)throw Error('Ακυρώθηκε ή έληξε η εξουσιοδότηση. Δοκιμάστε ξανά.');
+ const res=await fetch(login+'token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code,code_verifier:cfg.verifier,client_id:cfg.client_id,redirect_uri:redirect})});
+ if(!res.ok)throw Error('OAuth '+res.status+' · Ελέγξτε client, PKCE και Redirect URI.');
+ token=(await res.json()).access_token;if(!token)throw Error('Δεν επιστράφηκε access token.');
+ rows=[];teams.clear();refresh();$('mode').textContent='GENESYS · PoC';$('source').textContent='Επιλέξτε περίοδο και Directory Groups.';
+ $('reset').hidden=false;$('connect').textContent='Νέα αναφορά';$('login').hidden=true;$('setup').hidden=false;$('err').textContent='';
+ if(!$('settings').open)$('settings').showModal()
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function api(path,body){
+ for(let i=0;i<5;i++){
+ const res=await fetch('https://api.mypurecloud.de/api/v2/'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(60000)});
+ if(res.status===429){await pause(1000*Math.max(1,Number(res.headers.get('Retry-After'))||2**i));continue}
+ if(!res.ok)throw Error('Genesys '+res.status+' · '+path.split('?')[0]+(res.status===403?' · Ελέγξτε permissions και divisions.':res.status===401?' · Συνδεθείτε ξανά.':''));
+ return res.json()
+ }throw Error('Όριο API. Επαναλάβετε αργότερα.')
+}
+async function audits(from,until,ids){
+ const events=new Map();
+ for(let a=from;a<until;a+=7*86400000){
+ const b=Math.min(until,a+7*86400000);$('notice').textContent='Audit · '+iso(a).slice(0,10)+' → '+iso(b).slice(0,10);
+ let job=await api('audits/query',{interval:iso(a)+'/'+iso(b),serviceName:'Groups',filters:[{property:'EntityType',value:'DirectoryGroup'}],sort:[{name:'Timestamp',sortOrder:'descending'}]});
+ const path='audits/query/'+encodeURIComponent(job.id);
+ for(let i=0;job.state!=='Succeeded';i++){
+ if(i>=90||['Failed','Cancelled','Expired'].includes(job.state))throw Error('Audit query · '+job.state);
+ await pause(1000);job=await api(path)
+ }
+ let cursor='',seen=new Set();
+ do{
+ if(seen.has(cursor))throw Error('Επαναλαμβανόμενο audit cursor.');seen.add(cursor);
+ const page=await api(path+'/results?'+new URLSearchParams(cursor?{pageSize:100,cursor}:{pageSize:100}));
+ for(const e of page.entities||[])if(ids.includes(e.entity?.id)&&(!e.status||e.status==='SUCCESS'))events.set(e.id||JSON.stringify(e),e);
+ cursor=page.cursor
+ }while(cursor)
+ }
+ return [...events.values()]
+}
+function extract(values){
+ const raw=(values||[]).join(',').replace(/[\[\]"\s]/g,'').toLowerCase();
+ const arr=raw.split(',').filter(Boolean);if(arr.some(x=>!uuid.test(x)))throw Error('Άγνωστη μορφή group-membership. Απαιτείται έλεγχος audit.');
+ return new Set(arr)
+}
+// Undo changes from the current snapshot, using only membership UUIDs, never the actor.
+function historyFor(g,current,events,from,until){
+ const ends=new Map([...current].map(id=>[id,until])),spans=[],changes=[],counts=[];
+ for(const e of events.filter(e=>e.entity.id===g)){
+ const t=Date.parse(e.eventDate);if(!Number.isFinite(t))throw Error('Audit χωρίς ημερομηνία.');
+ for(const p of e.propertyChanges||[]){
+ if(p.property==='memberCount')counts.push(e);
+ if(p.property!=='group-membership')continue;
+ const old=extract(p.oldValues),next=extract(p.newValues);
+ for(const id of next)if(!old.has(id))changes.push({id,t,add:true});
+ for(const id of old)if(!next.has(id))changes.push({id,t,add:false})
+ }}
+ if(!changes.length)warnings.add('Χωρίς μεταβολές membership για '+teams.get(g)+'. Ελέγξτε το αρχικό roster.');
+ if(counts.some(e=>!changes.some(c=>Math.abs(c.t-Date.parse(e.eventDate))<60000)))warnings.add('Μεταβολή memberCount χωρίς κοντινό membership event για '+teams.get(g)+'.');
+ for(const {id,t,add} of changes.sort((a,b)=>b.t-a.t)){
+ if(t<from||t>until)continue;
+ if(add===ends.has(id)){
+ if(add){if(t<ends.get(id))spans.push([id,t,ends.get(id),g]);ends.delete(id)}
+ else ends.set(id,t)
+ }else warnings.add('Ασυμφωνία ιστορικού για '+id+' · '+teams.get(g)+'. Πιθανή ελλιπής κάλυψη.')
+ }
+ for(const [id,b] of ends)if(from<b)spans.push([id,from,b,g]);
+ return spans
+}
+function segments(spans,a,b){
+ const s=spans.filter(x=>x[1]<b&&x[2]>a);
+ const points=[...new Set([a,b,...s.flatMap(x=>[Math.max(a,x[1]),Math.min(b,x[2])])])].sort((x,y)=>x-y);
+ const out=[];
+ for(let i=1;i<points.length;i++){
+ const l=points[i-1],r=points[i],gs=[...new Set(s.filter(x=>x[1]<=l&&x[2]>=r).map(x=>x[3]))];
+ if(gs.length)out.push([l,r,gs])
+ }return out
+}
+const keys=['ans','n','h','talk','hold','acw'];
+function combine(r,team){
+ const slices=r.slices.filter(x=>!team||x.span[2].includes(team));
+ const result={...r,spans:slices.map(x=>x.span)};
+ for(const k of keys){let vals=slices.map(x=>x[k]).filter(x=>x!=null);result[k]=vals.length?vals.reduce((a,b)=>a+b,0):null}
+ return result
+}
+function metrics(data){
+ let out={};
+ for(const d of data||[])for(const {metric,stats:s} of d.metrics||[]){
+ const key={tAnswered:'ans',tHandle:'n',tTalk:'talk',tHeld:'hold',tAcw:'acw'}[metric];
+ if(!key)continue;
+ const val=['ans','n'].includes(key)?s.count:s.sum==null?null:s.sum/1000;
+ if(val!=null)out[key]=(out[key]||0)+val;
+ if(key==='n'&&s.sum!=null)out.h=(out.h||0)+s.sum/1000
+ }return out
+}
+async function report(ids,first,last){
+ const now=Date.now(),from=boundary(year,first);
+ if(first>last||from>=now)throw Error('Ελέγξτε την περίοδο αναφοράς.');
+ const users=new Map(),members=new Map();teams.clear();warnings.clear();
+ for(const g of ids){
+ const group=await api('groups/'+g);teams.set(g,group.name||g);
+ let set=new Set();members.set(g,set);
+ for(let p=1;;p++){
+ const data=await api('groups/'+g+'/members?pageSize=25&pageNumber='+p);
+ for(const u of data.entities||[]){users.set(u.id,u);set.add(u.id)}
+ if(p>=(data.pageCount??1))break
+ }
+ if(group.memberCount!==set.size)warnings.add('Ελέγξτε το πλήθος μελών της ομάδας '+group.name)
+ }
+ const events=await audits(from,now,ids),byUser=new Map();
+ for(const g of ids)for(const span of historyFor(g,members.get(g),events,from,now)){
+ if(!byUser.has(span[0]))byUser.set(span[0],[]);byUser.get(span[0]).push(span)
+ }
+ const missing=[...byUser.keys()].filter(id=>!users.has(id));
+ for(let i=0;i<missing.length;i+=20){
+ let data=await api('users?state=any&pageSize=25&id='+missing.slice(i,i+20).map(encodeURIComponent).join('&id='));
+ for(const u of data.entities||[])users.set(u.id,u)
+ }
+ const result=[],batches=new Map();
+ for(const [id,sp] of byUser){
+ const u=users.get(id);if(!u?.state)warnings.add('Άγνωστη κατάσταση για '+id);
+ for(let m=first;m<=last;m++){
+ const spans=segments(sp,boundary(year,m),Math.min(now,boundary(year,m+1)));if(!spans.length)continue;
+ const slices=spans.map(span=>({span}));
+ result.push({m,id,name:u?.name||id,state:u?.state||'unknown',spans,slices});
+ for(const slice of slices){
+ const interval=iso(slice.span[0])+'/'+iso(slice.span[1]);
+ if(!batches.has(interval))batches.set(interval,new Map());batches.get(interval).set(id,slice)
+ }
+ }}
+ let j=0;
+ for(const [interval,batch] of batches){
+ $('notice').textContent='Analytics · '+(++j)+' / '+batches.size;
+ const all=[...batch.keys()];
+ for(let i=0;i<all.length;i+=20){
+ const predicates=all.slice(i,i+20).map(value=>({type:'dimension',dimension:'userId',operator:'matches',value}));
+ const data=await api('analytics/conversations/aggregates/query',{interval,groupBy:['userId'],filter:{type:'or',predicates},metrics:['tAnswered','tHandle','tTalk','tHeld','tAcw']});
+ for(const item of data.results||[]){const slice=batch.get(item.group?.userId);if(slice)Object.assign(slice,metrics(item.data))}
+ }
+ }
+ if(boundary(year,last+1)>now)warnings.add('Περιλαμβάνονται μόνο δεδομένα έως '+iso(now));
+ return result
+}
+$('run').onclick=async()=>{
+ const ids=[...new Set($('groups').value.trim().toLowerCase().split(/[\s,]+/))];
+ if(!ids.every(id=>uuid.test(id))||!$('year').checkValidity()||!$('year').value){$('err').textContent='Ελέγξτε το έτος και τα Group IDs.';return}
+ $('settings').close();$('connect').disabled=true;rows=[];refresh();year=+$('year').value;live=true;
+ $('source').textContent=year+' · Europe/Athens · Εκτίμηση από Genesys audits · Απαιτείται επαλήθευση';
+ try{rows=await report(ids,+$('start').value,+$('end').value);$('notice').textContent=[...warnings].join('\n')||'Ελέγξτε την πληρότητα του roster με ανεξάρτητο δείγμα.'}
+ catch(e){$('notice').textContent='Δεν ολοκληρώθηκε η αναφορά.';fail(e)}
+ finally{$('connect').disabled=false;refresh()}
+};
+// Minimal OOXML workbook, stored ZIP entries, no remote scripts.
+function zip(files){
+ const chunks=[],central=[];let offset=0;
+ const two=n=>[n&255,n>>>8&255],four=n=>[...two(n),...two(n>>>16)];
+ for(const [name,text] of Object.entries(files)){
+ const bytes=enc(text),path=enc(name);let crc=-1;
+ for(const byte of bytes){crc^=byte;for(let i=0;i<8;i++)crc=crc>>>1^((crc&1)?0xedb88320:0)}
+ const fields=[20,0,0,0,0,0,0,0,33,0,...four(~crc),...four(bytes.length),...four(bytes.length),...two(path.length),0,0];
+ const header=new Uint8Array([80,75,3,4,...fields,...path]);
+ chunks.push(header,bytes);central.push(new Uint8Array([80,75,1,2,20,0,...fields,...Array(10).fill(0),...four(offset),...path]));
+ offset+=header.length+bytes.length
+ }
+ return new Blob([...chunks,...central,new Uint8Array([80,75,5,6,0,0,0,0,...two(central.length),...two(central.length),...four(central.reduce((a,b)=>a+b.length,0)),...four(offset),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function workbook(data){
+ const ns='http://schemas.openxmlformats.org/',sheet=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.';
+ const link=(type,path)=>'<Relationships xmlns="'+ns+'package/2006/relationships"><Relationship Id="rId1" Type="'+rel+'/'+type+'" Target="'+path+'"/></Relationships>';
+ const xml=s=>String(s).replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const lines=data.map((row,i)=>'<row r="'+(i+1)+'">'+row.map(v=>v==null?'<c/>':typeof v==='number'?'<c><v>'+v+'</v></c>':'<c t="inlineStr"><is><t>'+xml(v)+'</t></is></c>').join('')+'</row>').join('');
+ return zip({'[Content_Types].xml':'<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mime+'sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="'+mime+'worksheet+xml"/></Types>',
+ '_rels/.rels':link('officeDocument','xl/workbook.xml'),
+ 'xl/workbook.xml':'<workbook xmlns="'+sheet+'" xmlns:r="'+rel+'"><sheets><sheet name="Agents" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':link('worksheet','worksheets/sheet1.xml'),
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+sheet+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="15" width="18" customWidth="1"/><col min="16" max="16" width="65" customWidth="1"/></cols><sheetData>'+lines+'</sheetData><autoFilter ref="A1:P'+data.length+'"/></worksheet>'})
+}
+function save(ext){
+ const data=[[...cols.map((c,i)=>i>=6?c+' (s)':c),'User ID','Source','Review','Group IDs','Membership UTC [start,end)'],...shown.map(r=>{
+ const vals=parts(r).map((v,i)=>i>=6&&v!=null?Math.round(v*1000)/1000:v);vals[0]=year+'-'+String(r.m+1).padStart(2,'0');
+ return [...vals,r.id,live?'Genesys estimate':'DEMO',live?($('notice').textContent.slice(0,1000)):'Synthetic',[...new Set(r.spans.flatMap(x=>x[2]))].join(', '),r.spans.map(([a,b,gs])=>gs.join('+')+' '+iso(a)+'/'+iso(b)).join(' | ')]
+ })];
+ const csv=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
+ const blob=ext==='csv'?new Blob(['\ufeff'+data.map(row=>row.map(csv).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}):workbook(data);
+ const a=node('a','');a.href=URL.createObjectURL(blob);a.download='Agents-'+year+(live?'-review':'-demo')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+$('csv').onclick=()=>save('csv');$('xlsx').onclick=()=>save('xlsx');
+const params=Object.fromEntries(new URLSearchParams(location.search));
+if(params.code||params.error){
+ history.replaceState(null,'',location.pathname);
+ if(window.opener&&window.name==='history_'+params.state){window.opener.postMessage(params,location.origin);window.close()}
+ else exchange(params).catch(fail)
+}else demo()
+</script></html>

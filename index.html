@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+J8SXU/3yesS2e36Hz31Enpn2fusB85y2GPFivzCjBo='; style-src 'unsafe-inline'; connect-src https://api.mypurecloud.de https://login.mypurecloud.de; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IT64/R/GEMedTNAbw0RLgYdQE+Dc69dqBJUzO/pgPF8='; style-src 'unsafe-inline'; connect-src https://api.mypurecloud.de https://login.mypurecloud.de; base-uri 'none'; form-action 'none'">
 <title>Genesys Cloud - Historical User Reporting</title>
 <style>
   :root {
@@ -156,7 +156,7 @@
   footer p {max-width:110ch}
   summary {cursor:pointer}
   #review {margin-top:6px;font-size:12px}
-  #review summary {color:var(--bad);font-weight:600} #checks {font-size:12px} #checks details[open] {width:100%}
+  #review summary {color:var(--bad);font-weight:600} #review.info summary {color:inherit;font-weight:400} #checks {font-size:12px} #checks details[open] {width:100%}
   #reconciled {font-variant-numeric:tabular-nums}
   #traffic {font-variant-numeric:tabular-nums}
   #checks {margin:0 0 9px;gap:6px 12px}
@@ -305,10 +305,10 @@
 </main>
 <footer class="meta">
 <details><summary>Πώς υπολογίζονται τα στοιχεία;</summary>
-<p>Το Genesys διατηρεί τα audits για 365 ημέρες, γι’ αυτό δεν επιλέγονται παλαιότερες ημερομηνίες. Η αναφορά εκτιμά τη συμμετοχή στις ομάδες με βάση τα σημερινά μέλη και τα διαθέσιμα audits. Κενά στο ιστορικό ή περιορισμοί πρόσβασης μπορεί να επηρεάσουν την πληρότητα. Ελέγξτε τις περιόδους συμμετοχής στο export. Οι προσθήκες (JOIN) και αποχωρήσεις (LEAVE) συνάγονται από τις αντίστοιχες μεταβολές πλήθους μελών. Το «Ιστορικό μελών CSV» περιλαμβάνει όλα τα σχετικά συμβάντα των επιλεγμένων ομάδων έως την εκτέλεση, ανεξάρτητα από φίλτρα κατάστασης και agent. Οι αμφίβολες αλλαγές σημειώνονται ως UNRESOLVED και τα εξαιρούμενα διαστήματα ως EXCLUDED_INTERVAL. Οι διπλές καταγραφές της ίδιας αλλαγής εμφανίζονται ως MIRROR, και όσες δεν άλλαξαν το πλήθος μελών ως NO_CHANGE. Καμία από τις δύο δεν μετράει. Το αρχείο περιλαμβάνει αναγνωριστικά χρηστών.</p>
+<p>Το Genesys διατηρεί τα audits για 365 ημέρες, γι’ αυτό δεν επιλέγονται παλαιότερες ημερομηνίες. Η αναφορά εκτιμά τη συμμετοχή στις ομάδες με βάση τα σημερινά μέλη και τα διαθέσιμα audits. Όταν τα audits της περιόδου δεν αρκούν, διαβάζονται αυτόματα και τα παλαιότερα. Κενά στο ιστορικό ή περιορισμοί πρόσβασης μπορεί να επηρεάσουν την πληρότητα. Ελέγξτε τις περιόδους συμμετοχής στο export. Οι προσθήκες (JOIN) και αποχωρήσεις (LEAVE) συνάγονται από τις αντίστοιχες μεταβολές πλήθους μελών. Το «Ιστορικό μελών CSV» περιλαμβάνει όλα τα σχετικά συμβάντα των επιλεγμένων ομάδων έως την εκτέλεση, ανεξάρτητα από φίλτρα κατάστασης και agent. Οι αμφίβολες αλλαγές σημειώνονται ως UNRESOLVED και τα εξαιρούμενα διαστήματα ως EXCLUDED_INTERVAL. Οι διπλές καταγραφές της ίδιας αλλαγής εμφανίζονται ως MIRROR, και όσες δεν άλλαξαν το πλήθος μελών ως NO_CHANGE. Καμία από τις δύο δεν μετράει. Το αρχείο περιλαμβάνει αναγνωριστικά χρηστών.</p>
 <p>Για κάθε μήνα μετράμε τη δραστηριότητα μόνο κατά τη συμμετοχή στις επιλεγμένες ομάδες, για όλα τα queues. Αθροίζουμε τα αποτελέσματα κάθε μέσου ξεχωριστά, συμπεριλαμβανομένων των callbacks. Το φίλτρο media περιορίζει τις μετρήσεις και διατηρεί τη λίστα των μελών. Τα σύνολα αφορούν χειρισμούς και δεν εκφράζουν μοναδικούς πελάτες ή συνομιλίες. Η ταυτόχρονη συμμετοχή μετράει μία φορά. Το AHT είναι ο συνολικός χρόνος Handle διαιρεμένος με το πλήθος Handled. Στο CSV οι χρόνοι εξάγονται σε δευτερόλεπτα, στο Excel ως ώρες, λεπτά και δευτερόλεπτα.</p>
 <p>Οι χρωματιστές μπάρες δείχνουν τη σημερινή κατάσταση λογαριασμού των agents κάθε μήνα. Το Unknown σημαίνει ότι δεν ανακτήθηκε κατάσταση. Η παύλα υποδεικνύει απουσία μέτρησης.</p></details>
-<span>Historical User Reporting · 2.0</span></footer>
+<span>Historical User Reporting · 2.1</span></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), months='Ιαν Φεβ Μαρ Απρ Μάι Ιούν Ιούλ Αύγ Σεπ Οκτ Νοέ Δεκ'.split(' ');
@@ -419,7 +419,7 @@ const titles={active:'Active',inactive:'Inactive',deleted:'Deleted',unknown:'Unk
 const colors={active:'ok',inactive:'warn',deleted:'bad',unknown:'unknown'};
 const states=Object.keys(titles);
 const norm=s=>s.toLocaleLowerCase('el').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('ς','σ');
-const names=new Map(),teams=new Map(),warnings=new Set();
+const names=new Map(),teams=new Map(),warnings=new Set(),infos=new Set();
 let token='',rows=[],shown=[],page=0,state='',draft=new Set(),loaded=null,snapshot=0,jobControl=null;
 // Genesys keeps audit events for 365 days. Start on the first full local day still covered.
 const RETENTION=365,earliest=()=>D.addDays(todayStr(),1-RETENTION);
@@ -682,9 +682,9 @@ function finish(range,key){
  const media=new Set(rows.flatMap(r=>r.slices.flatMap(s=>s.media.map(x=>x.medium))));
  for(const id of [...media].sort())$('media').add(new Option(id==='unspecified'?'Χωρίς media type':id[0].toUpperCase()+id.slice(1),id));
  $('media').disabled=!media.size;
- $('notice').textContent=[...warnings].join('\n')||'Εκτίμηση από Genesys audits';
- $('review').hidden=!warnings.size;$('review').open=false;
- $('reviewTitle').textContent='Χρειάζονται έλεγχο ('+warnings.size+')';
+ $('notice').textContent=[...warnings,...infos].join('\n')||'Εκτίμηση από Genesys audits';
+ $('review').hidden=!warnings.size&&!infos.size;$('review').className=warnings.size?'':'info';$('review').open=false;
+ $('reviewTitle').textContent=[warnings.size&&'Χρειάζονται έλεγχο ('+warnings.size+')',infos.size&&'Ενημερωτικά ('+infos.size+')'].filter(Boolean).join(' · ');
  $('auditCSV').disabled=!trace.length;
  $('reconciled').textContent=usage.checks?'Συμφωνία πλήθους μελών · '+usage.matched+'/'+usage.checks:'Εκτίμηση από ιστορικό μελών';
  $('reconciled').title='Έλεγχοι πλήθους μελών πριν και μετά τις αλλαγές. Συγχωνεύθηκαν '+usage.mirrors+' διπλές καταγραφές SYSTEM και USER. Η συμφωνία δεν πιστοποιεί την πληρότητα όλων των audits.';
@@ -848,7 +848,7 @@ function setupPage(){
     if (!calPanel.hidden && !calPanel.contains(e.target) && !calBtn.contains(e.target)) closeCal();
   });
 
-const redirect=location.origin+location.pathname,login='https://login.mypurecloud.de/oauth/',key='history-pkce-v20';
+const redirect=location.origin+location.pathname,login='https://login.mypurecloud.de/oauth/',key='history-pkce-v21';
 const enc=s=>new TextEncoder().encode(s),base64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
 const random=()=>base64(crypto.getRandomValues(new Uint8Array(32)));
 $('uri').textContent=location.protocol==='file:'?'Ανοίξτε τη σελίδα μέσω HTTPS για σύνδεση.':redirect;
@@ -951,7 +951,7 @@ let auditReadyAt=0, gateAfter429=0, gateReason='HTTP 429';
 const TEMPORARY=[408,500,502,503,504];
 let usage={};
 function clearUsage(){
- usage={requests:0,audits:0,limited:0,faults:0,retried:0,matched:0,checks:0,mirrors:0,ms:0};
+ usage={requests:0,audits:0,limited:0,faults:0,retried:0,matched:0,checks:0,mirrors:0,seen:0,ms:0};
  $('calls').textContent='';$('backoff').textContent='';
 }
 clearUsage();
@@ -1023,12 +1023,12 @@ async function api(path,body,tries=5){
   return res.json()
  }
 }
-async function audits(from,until,ids){
+async function audits(from,until,ids,label='2/4 · Ιστορικό ομάδων'){
  const events=new Map(),wanted=new Set(ids);
  let step=AUDIT_STEP,pageSize=100,completed=0;
  for(let a=from;a<until;){
   const b=Math.min(until,a+step);
-  progress('2/4 · Ιστορικό ομάδων',completed+1,completed+Math.ceil((until-a)/step),shortDate(a+Math.min(30000,b-a-1))+' – '+shortDate(b-1));
+  progress(label,completed+1,completed+Math.ceil((until-a)/step),shortDate(a+Math.min(30000,b-a-1))+' – '+shortDate(b-1));
   let job;
   try{
    job=await api('audits/query',{interval:iso(a)+'/'+iso(b),serviceName:'Groups',filters:[{property:'EntityType',value:'DirectoryGroup'}],sort:[{name:'Timestamp',sortOrder:'descending'}]});
@@ -1048,6 +1048,7 @@ async function audits(from,until,ids){
    if(seen.has(cursor))throw Error('Επαναλαμβανόμενο audit cursor.');
    seen.add(cursor);
    const page=await api(path+'/results?'+new URLSearchParams(cursor?{pageSize,cursor}:{pageSize}));
+   usage.seen+=(page.entities||[]).length;
    for(const e of page.entities||[])if(wanted.has(e.entity?.id)&&(!e.status||e.status==='SUCCESS'))events.set(e.id||JSON.stringify(e),e);
    cursor=page.cursor
   }while(cursor);
@@ -1063,10 +1064,11 @@ function extract(values){
 // Membership history of a group: walk back from the members of today and let the recorded
 // member counts decide what each audit event really changed.
 const trace=[],CLUSTER_GAP=20000;
-function historyFor(g,current,events,from,until){
- const label=teams.get(g)||g,groupLog=[],seen=new Set(),items=[],counts=[];
- const note=(t,id,action,before,after,reason)=>groupLog.push([label,g,iso(t),id,action,before??'',after??'',reason]);
- const issue=(t,detail)=>warnings.add(label+' · '+new Date(t).toLocaleString('el-GR',{timeZone:tz})+' · '+detail);
+// from: how far back the audits were read. show: start of the reported period.
+function historyFor(g,current,events,from,until,show=from){
+ const label=teams.get(g)||g,groupLog=[],seen=new Set(),items=[],counts=[];let unsure=false;
+ const note=(t,id,action,before,after,reason)=>t>=show-30000&&groupLog.push([label,g,iso(t),id,action,before??'',after??'',reason]);
+ const issue=(t,detail)=>(unsure=true)&&warnings.add(label+' · '+new Date(t).toLocaleString('el-GR',{timeZone:tz})+' · '+detail);
  // Older audits write -1 for a count that was not known.
  const num=values=>values?.length===1&&/^\d+$/.test(String(values[0]))?Number(values[0]):null;
  for(const e of events){
@@ -1079,7 +1081,7 @@ function historyFor(g,current,events,from,until){
   for(const p of e.propertyChanges||[]){
    if(p.property==='memberCount'){
     const a=num(p.oldValues),b=num(p.newValues);
-    if(b===null)note(t,'','COUNT_UNREADABLE',JSON.stringify(p.oldValues??null),JSON.stringify(p.newValues??null),'Member count not readable in this audit');
+    if(b===null)note(t,'','COUNT_UNREADABLE',JSON.stringify(p.oldValues??null),JSON.stringify(p.newValues??null),'Member count not readable in this audit'),counts.push({t,a,b,unread:true});
     else counts.push({t,a,b})
    }
    if(p.property!=='group-membership')continue;
@@ -1095,12 +1097,12 @@ function historyFor(g,current,events,from,until){
   if(!c||x.t-c.last>CLUSTER_GAP)clusters.push(c={t:x.t,last:x.t,units:new Map(),counts:[],start:null,end:null});
   c.last=x.t;
   if(!x.ids)c.counts.push(x);
-  else for(const id of x.ids)if(c.units.has(id)){usage.mirrors++;note(x.t,id,'MIRROR','','','Same change as '+iso(c.units.get(id)))}else c.units.set(id,x.t)
+  else for(const id of x.ids)if(c.units.has(id)){if(x.t>=show)usage.mirrors++;note(x.t,id,'MIRROR','','','Same change as '+iso(c.units.get(id)))}else c.units.set(id,x.t)
  }
  let known=null;
  for(const c of clusters){
   // Put counts of the same burst in the order in which they connect.
-  const rest=[...c.counts];let value=known;
+  const rest=c.counts.filter(x=>!x.unread);let value=known;
   while(rest.length){
    let k=rest.findIndex(x=>x.a!==null&&x.a===value);if(k<0)k=0;
    const [x]=rest.splice(k,1);
@@ -1139,14 +1141,22 @@ function historyFor(g,current,events,from,until){
   const at=s.clusters.length?s.clusters.at(-1).t:previousTime,unknown=units.filter(u=>u.effect===null);
   let sum=units.reduce((a,u)=>a+(u.effect||0),0);
   const set=(u,effect,why)=>{u.effect=effect;u.why=why};
+  // Every real change of size is recorded with a count. A cluster without one is a repeat or a balanced swap.
+  const keepSwaps=list=>{
+   for(const c of list){
+    const mine=units.filter(u=>u.c===c),total=mine.reduce((a,u)=>a+(u.effect||0),0);
+    if(mine.length<2||total||mine.some(u=>u.effect===null))for(const u of mine)set(u,0,'No change of member count')
+   }
+  };
+  if(net===null&&units.length){
+   const quiet=s.clusters.filter(c=>!c.counts.length);
+   // Before the first count there is nothing to compare with. Older audits can settle it.
+   if(quiet.length){unsure=true;if(counts.length)keepSwaps(quiet)}
+  }
   if(net!==null){
    const distinct=new Set(units.map(u=>u.id)).size===units.length,silent=s.clusters.every(c=>!c.counts.length);
    if(silent&&net===0){
-    // The count did not move. Keep only a balanced swap, anything else repeats an earlier change.
-    for(const c of s.clusters){
-     const mine=units.filter(u=>u.c===c),total=mine.reduce((a,u)=>a+(u.effect||0),0);
-     if(mine.length<2||total||mine.some(u=>u.effect===null))for(const u of mine)set(u,0,'No change of member count')
-    }
+    keepSwaps(s.clusters)
    }else if(units.length&&distinct&&Math.abs(net)===units.length){
     for(const u of units){
      if(u.effect!==null&&u.effect!==Math.sign(net))orphans.push({...u,sign:-Math.sign(net),before:u.t});
@@ -1163,7 +1173,7 @@ function historyFor(g,current,events,from,until){
      const pick=quiet.length===need?quiet:same.length===need?same:null;
      if(pick)for(const u of pick)set(u,0,'No change of member count');
      else if(!same.length)slots.push({t:at,sign:-sign,left:need});
-     else if(same.length>need){for(const u of same)set(u,null,'Several possible members');issue(at,'Το πλήθος δεν δείχνει ποιος από τους '+same.length+' χρήστες άλλαξε. Δείτε τις γραμμές UNRESOLVED στο ιστορικό μελών.')}
+     else if(same.length>need){for(const u of same)set(u,null,'Several possible members');(unsure=true)&&at>=show&&issue(at,'Το πλήθος δεν δείχνει ποιος από τους '+same.length+' χρήστες άλλαξε. Δείτε τις γραμμές UNRESOLVED στο ιστορικό μελών.')}
      else{for(const u of same)set(u,0,'No change of member count');slots.push({t:at,sign:-sign,left:need-same.length})}
     }
    }
@@ -1189,9 +1199,11 @@ function historyFor(g,current,events,from,until){
   move(o.id,times.length?Math.max(...times):until,'UNRESOLVED','Departure or return not in the audits');
   if(times.length)for(const x of o.options.slice(0,1))x.left--
  }
- const missing=slots.reduce((a,x)=>a+Math.max(0,x.left),0);
- if(missing)warnings.add(label+' · '+missing+' αλλαγές μελών εμφανίζονται μόνο στο πλήθος, χωρίς όνομα χρήστη ('+slots.filter(x=>x.left>0).map(x=>shortDate(x.t)).join(', ')+'). Ελέγξτε με τον υπεύθυνο της ομάδας.');
- if(!items.length)warnings.add(label+' · Δεν βρέθηκαν αλλαγές μελών. Η εκτίμηση βασίζεται στα σημερινά μέλη.');
+ const nameless=slots.filter(x=>x.left>0&&x.t>=show);
+ if(slots.some(x=>x.left>0))unsure=true;
+ const missing=nameless.reduce((a,x)=>a+Math.max(0,x.left),0);
+ if(missing)warnings.add(label+' · '+missing+' αλλαγές μελών εμφανίζονται μόνο στο πλήθος, χωρίς όνομα χρήστη ('+nameless.map(x=>shortDate(x.t)).join(', ')+'). Ελέγξτε με τον υπεύθυνο της ομάδας.');
+ if(!items.some(x=>x.t>=show))infos.add(label+' · Καμία αλλαγή μελών από '+shortDate(show)+' μέχρι σήμερα. Τα σημερινά μέλη μετράνε για όλο το διάστημα.');
  // 5. Periods of membership. Leave out what is not certain.
  const spans=[];
  for(const id of new Set([...current,...moves.keys()])){
@@ -1203,9 +1215,9 @@ function historyFor(g,current,events,from,until){
     // One certain side is enough only when the other side does not contradict it.
     const inside=left===undefined?right:right===null?null:left===null?right:left===right?right:null;
     if(inside)spans.push([id,start,end,g]);
-    else if(inside===null){
-     note(start,id,'EXCLUDED_INTERVAL','','','Uncertain until '+iso(end));
-     issue(start,'Εξαιρέθηκε αβέβαιη περίοδος συμμετοχής έως '+shortDate(end)+'. Δείτε τις γραμμές EXCLUDED_INTERVAL στο ιστορικό μελών.')
+    else if(inside===null&&end>show){
+     note(Math.max(start,show),id,'EXCLUDED_INTERVAL','','','Uncertain until '+iso(end));
+     issue(Math.max(start,show),'Εξαιρέθηκε αβέβαιη περίοδος συμμετοχής έως '+shortDate(end)+'. Δείτε τις γραμμές EXCLUDED_INTERVAL στο ιστορικό μελών.')
     }
    }
    previous=next
@@ -1214,15 +1226,18 @@ function historyFor(g,current,events,from,until){
  // 6. Compare the result with every count that Genesys recorded.
  const sizeAt=t=>spans.filter(x=>x[1]<=t&&x[2]>t).length,wrong=[];
  for(const c of clusters){
-  if(c.end===null||c.t<=from||c.last>=until)continue;
+  if(c.end===null||c.t<=show||c.last>=until)continue;
   const before=sizeAt(c.t-1),after=sizeAt(c.last);usage.checks++;
   if((c.start===null||before===c.start)&&after===c.end)usage.matched++;
   else{wrong.push({t:c.t,off:after-c.end});note(c.t,'','CHECK_TOTALS',c.start,c.end,'Reconstructed '+before+' to '+after)}
  }
+ if(wrong.length)unsure=true;
  if(wrong.length)warnings.add(label+' · Σε '+wrong.length+' ελέγχους από '+shortDate(wrong[0].t)+' έως '+shortDate(wrong.at(-1).t)+' το πλήθος μελών διαφέρει, έως '+Math.max(...wrong.map(x=>Math.abs(x.off)))+' άτομα. Δείτε τις γραμμές CHECK_TOTALS στο ιστορικό μελών.');
  groupLog.sort((a,b)=>a[2].localeCompare(b[2]));
  for(const row of groupLog)trace.push(row);
- return spans
+ const shown=spans.filter(x=>x[2]>show).map(x=>[x[0],Math.max(x[1],show),x[2],x[3]]);
+ shown.unsure=unsure;
+ return shown
 }
 function downloadTrace(){
  const csv=v=>{let s=String(v??'');if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
@@ -1337,7 +1352,7 @@ async function report(ids,range){
  const now=Date.now(),from=midnight(range.from);
  const until=Math.min(now,midnight(D.addDays(range.to,1)));
  if(from>=until)throw Error('Ελέγξτε την περίοδο αναφοράς.');
- const users=new Map(),members=new Map();teams.clear();warnings.clear();trace.length=0;clearUsage();
+ const users=new Map(),members=new Map();teams.clear();warnings.clear();infos.clear();trace.length=0;clearUsage();
  if(range.cut)warnings.add('Μερική περίοδος. Ξεκινά από '+D.fmtDMY(range.from)+' λόγω του ορίου διατήρησης audits των '+RETENTION+' ημερών.');
  for(const g of ids){
  progress('1/4 · Μέλη ομάδων',members.size+1,ids.length,names.get(g));
@@ -1351,8 +1366,21 @@ async function report(ids,range){
  }
  if(group.memberCount!==set.size)warnings.add('Ελέγξτε το πλήθος μελών της ομάδας '+group.name)
  }
- const events=await audits(from-30000,now,ids),byUser=new Map();
- for(const g of ids)for(const span of historyFor(g,members.get(g),events,from,now)){
+ const byUser=new Map(),earlier=[...warnings],floor=midnight(earliest());
+ let events=await audits(from-30000,now,ids),read=from;
+ const rebuild=()=>{
+  warnings.clear();infos.clear();trace.length=0;Object.assign(usage,{checks:0,matched:0,mirrors:0});
+  for(const x of earlier)warnings.add(x);
+  return ids.map(g=>historyFor(g,members.get(g),events,read,now,from))
+ };
+ let history=rebuild();
+ // Audits before the period show who was already a member. Read them only when something stays open.
+ if(from>floor&&history.some(x=>x.unsure)){
+  events=[...events,...await audits(floor-30000,from-30000,ids,'2/4 · Παλαιότερο ιστορικό')];read=floor;history=rebuild()
+ }
+ usage.read=read;
+ if(!usage.seen)warnings.add('Το Genesys δεν επέστρεψε κανένα audit ομάδων για την περίοδο. Ελέγξτε τα δικαιώματα audits.');
+ for(const spans of history)for(const span of spans){
  if(!byUser.has(span[0]))byUser.set(span[0],[]);byUser.get(span[0]).push(span)
  }
  progress('3/4 · Στοιχεία χρηστών',0,1,'');
@@ -1494,7 +1522,8 @@ function excelSheets(){
  const info=[[styled('Πληροφορίες αναφοράς',ST.title)],[],
   row('Groups',groups),row('Περίοδος',range),row('Φίλτρα',filterText),row('Ενημέρωση',updated+' (ώρα Ελλάδας)'),
   row('Συμφωνία πλήθους μελών',usage.checks?usage.matched+' από '+usage.checks:'Δεν υπήρχαν αλλαγές για έλεγχο'),row('API requests',requestLine()),
-  row('Σημεία για έλεγχο',[...warnings].join('\n')||'Κανένα'),[],
+  row('Σημεία για έλεγχο',[...warnings].join('\n')||'Κανένα'),...(infos.size?[row('Ενημερωτικά',[...infos].join('\n'))]:[]),
+  row('Audits από',new Date(usage.read).toLocaleDateString('el-GR',{timeZone:tz})),[],
   row('Κενό κελί','Δεν επιστράφηκε μέτρηση από το Genesys.'),
   row('AHT','Συνολικός χρόνος Handle διαιρεμένος με το πλήθος Handled.'),
   row('Handle','Ο χρόνος Handle όπως τον επιστρέφει το Genesys. Μπορεί να είναι μεγαλύτερος από Talk + Hold + ACW.'),
@@ -1502,7 +1531,7 @@ function excelSheets(){
   row('Μετράει από, έως','Το διάστημα της γραμμής στο οποίο ο agent ήταν στο group, σε ώρα Ελλάδας. Δεν είναι απαραίτητα η ημέρα που μπήκε ή έφυγε.'),
   row('Κατάσταση','Η κατάσταση του λογαριασμού την ώρα της ενημέρωσης, όχι τον μήνα της γραμμής.'),
   row('Συμμετοχή','Εκτίμηση από τα audit logs του Genesys, που διατηρούνται για '+RETENTION+' ημέρες. Αν υπάρχουν πολλά διαστήματα, αναλυτικά είναι στο φύλλο «Τεχνικά στοιχεία».'),
-  row('Έκδοση','Historical User Reporting 2.0')];
+  row('Έκδοση','Historical User Reporting 2.1')];
  const col=(rows,k,min,max)=>fit(rows.slice(1).map(r=>r[k]?.v??r[k]),min,max);
  return [{name:'Σύνολα ανά μήνα',rows:sum,widths:[28,11,12,12,11,13,10,10,10,11],header:6},
   {name:'Ανά agent',rows:agent,widths:[12,col(agent,1,18,40),col(agent,2,18,45),12,11,11,11,12,11,11,12,20,20,24],header:1,columns:2,filterEnd:agent.length},
